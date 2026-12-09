@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ static_url }}/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="{{ static_url }}/css/markdown.css">
+<style>{{ code_css | safe }}</style>
+<script>window.pdfReady = false;</script>
+<script src="{{ static_url }}/vendor/katex/katex.min.js"></script>
+{% endblock %}
+
+{% block body %}
+{% if cover %}
+<section class="cover">
+  <div class="cover__label">STUDY NOTE</div>
+  <h1 class="cover__title" data-skip-outline>{{ title }}</h1>
+  {% if subtitle %}<p class="cover__subtitle">{{ subtitle }}</p>{% endif %}
+  <div class="cover__footer">
+    <div>{{ chapters | length }}개 문서</div>
+    <div>{{ date }}</div>
+  </div>
+</section>
+{% endif %}
+
+{% if toc %}
+<nav class="toc">
+  <h2 class="toc__title">목차</h2>
+  <ol>
+    {% for ch in chapters %}
+    <li><a href="#{{ ch.id }}">{{ ch.title }}</a></li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endif %}
+
+{% for ch in chapters %}
+<article class="chapter" id="{{ ch.id }}">
+{{ ch.html | safe }}
+</article>
+{% endfor %}
+
+<script>
+  // 수식 렌더링이 끝나면 변환기에 출력해도 된다고 알린다
+  (function () {
+    var failed = 0;
+    document.querySelectorAll(".math").forEach(function (el) {
+      try {
+        katex.render(el.textContent, el, {
+          displayMode: el.classList.contains("block"),
+          throwOnError: false,
+          strict: "ignore",
+        });
+      } catch (e) { failed++; }
+    });
+    if (failed) console.warn("수식 렌더링 실패: " + failed);
+    window.pdfReady = true;
+  })();
+</script>
+{% endblock %}

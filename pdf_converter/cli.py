@@ -116,6 +116,67 @@ def cmd_html(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def cmd_md(args: argparse.Namespace) -> int:
+    from datetime import date
+
+    from .markdown_book import collect_markdown, pygments_css, render_chapters
+
+    inputs = [Path(p) for p in args.inputs]
+    missing = [p for p in inputs if not p.exists()]
+    if missing:
+        print("✘ 찾을 수 없습니다: " + ", ".join(map(str, missing)), file=sys.stderr)
+        return 1
+    files = collect_markdown(inputs)
+    if not files:
+        print("✘ 마크다운(.md) 파일이 없습니다.", file=sys.stderr)
+        return 1
+
+    chapters = render_chapters(
+        files, link_base=args.link_base, strip_nav=not args.keep_nav, open_details=not args.keep_folded
+    )
+    title = args.title or (inputs[0].resolve().name if inputs[0].is_dir() else chapters[0].title)
+    page = {"orientation": "landscape"} if args.landscape else {}
+    if args.size:
+        page["size"] = args.size
+    html = render_template("markdown_book.html", {
+        "title": title,
+        "subtitle": args.subtitle or "",
+        "date": date.today().strftime("%Y. %m. %d."),
+        "chapters": chapters,
+        "cover": not args.no_cover,
+        "toc": not args.no_toc and len(chapters) > 1,
+        "code_css": pygments_css(),
+        "page": page,
+    })
+
+    out_pdf = Path(args.output or f"{title}.pdf")
+    if args.keep_html:
+        html_path = out_pdf.with_suffix(".html")
+        html_path.parent.mkdir(parents=True, exist_ok=True)
+        html_path.write_text(html, encoding="utf-8")
+    else:
+        tmp = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8")
+        tmp.write(html)
+        tmp.close()
+        html_path = Path(tmp.name)
+
+    opts = _print_options(args, footer_default=title)
+    opts.size = None  # 크기·방향은 CSS(@page)로 넘김
+    opts.timeout_ms = max(opts.timeout_ms, 120_000)  # 이미지가 많으면 오래 걸릴 수 있음
+
+    for f in files:
+        print(f"  · {f.name}")
+    t0 = time.perf_counter()
+    try:
+        with PdfPrinter(args.chrome) as printer:
+            printer.print(html_path, out_pdf, opts)
+    finally:
+        if not args.keep_html:
+            html_path.unlink(missing_ok=True)
+    print(f"✔ {out_pdf}  ({len(files)}개 파일, {time.perf_counter() - t0:.1f}s)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="convert.py", description="HTML/CSS → PDF 변환기 (Playwright)")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -134,6 +195,21 @@ def main(argv: list[str] | None = None) -> int:
     p_html.add_argument("-o", "--output", help="출력 PDF 파일 또는 폴더 (생략 시 HTML 옆에 저장)")
     _add_print_args(p_html)
     p_html.set_defaults(func=cmd_html)
+
+    p_md = sub.add_parser("md", help="마크다운 여러 개 → 표지·목차가 있는 PDF 한 권")
+    p_md.add_argument("inputs", nargs="+", help=".md 파일 또는 폴더 (폴더는 안의 .md 를 이름순으로)")
+    p_md.add_argument("-o", "--output", help="출력 PDF 경로 (기본: 제목.pdf)")
+    p_md.add_argument("--title", help="표지 제목 (기본: 폴더 이름)")
+    p_md.add_argument("--subtitle", help="표지 부제")
+    p_md.add_argument("--link-base", help="묶음에 없는 문서로 가는 링크의 기준 URL "
+                                         "(예: https://github.com/사용자/저장소/blob/main/폴더/)")
+    p_md.add_argument("--keep-nav", action="store_true", help="배지·이전/다음 이동 줄을 지우지 않음")
+    p_md.add_argument("--keep-folded", action="store_true", help="<details> 를 펼치지 않음 (요약 줄만 출력)")
+    p_md.add_argument("--no-cover", action="store_true", help="표지 빼기")
+    p_md.add_argument("--no-toc", action="store_true", help="목차 빼기")
+    p_md.add_argument("--keep-html", action="store_true", help="중간 HTML 을 PDF 옆에 저장")
+    _add_print_args(p_md)
+    p_md.set_defaults(func=cmd_md)
 
     args = parser.parse_args(argv)
     return args.func(args)

@@ -11,7 +11,7 @@
 
 - **CSS 그대로**: Grid, Flexbox, 웹폰트, SVG, JS 차트까지 브라우저에서 보이는 모습 그대로 PDF 로 출력
 - **한글 폰트 내장**: Pretendard(woff2)를 프로젝트에 포함해 어느 PC 에서 돌려도 결과가 같음
-- **두 가지 모드**: Jinja2 템플릿 + JSON 데이터 → PDF / 이미 있는 HTML 파일 → PDF
+- **세 가지 모드**: Jinja2 템플릿 + JSON 데이터 → PDF / HTML 파일 → PDF / 마크다운 여러 개 → PDF 한 권
 - **일괄 변환**: 브라우저를 한 번만 띄우고 여러 파일을 연달아 변환
 - **인쇄 설정**: `@page` 로 용지·방향·여백, 쪽번호 바닥글, 표·그림 잘림 방지, 표 머리행 반복
 
@@ -46,6 +46,28 @@ python convert.py html examples/landscape_card.html                 # HTML 옆�
 python convert.py html a.html b.html c.html -o output/              # 여러 개를 폴더로
 python convert.py html page.html -o out.pdf --size A3 --landscape   # 용지 강제 지정
 ```
+
+### 3) 마크다운 여러 개 → PDF 한 권
+
+공부 노트·문서 폴더를 표지와 목차가 있는 PDF 한 권으로 묶습니다.
+
+```bash
+# 폴더 안의 .md 를 이름순(01, 02, …, 10, 11)으로 묶기
+python convert.py md 노트폴더/ -o output/노트.pdf --title "딥러닝 공부 정리"
+
+# 묶음에 없는 문서로 가는 링크는 GitHub 주소로 연결
+python convert.py md ml/basics/02_tencho -o tencho.pdf \
+  --link-base https://github.com/사용자/저장소/blob/main/ml/basics/02_tencho/
+```
+
+- **이미지**: `![설명](images/01/a.png)` 같은 상대경로 이미지가 그대로 출력되고, 대체 텍스트는 그림 설명으로 붙습니다. 인터넷 주소 이미지도 인터넷이 연결돼 있으면 나옵니다.
+- **수식**: `$…$`, `$$…$$` 를 KaTeX 로 렌더링합니다 (프로젝트에 내장, 오프라인 동작).
+- **코드**: ` ```python ` 블록에 색을 입히고, 긴 줄은 잘리지 않게 접습니다.
+- **접힌 내용**: `<details>` (예: 셀프 테스트 정답)는 펼친 상태로 출력합니다. 접힌 채로 두려면 `--keep-folded`.
+- **링크**: 다른 장으로 가는 링크(`02_x.md#절`)와 같은 장 안의 `#절` 링크는 PDF 안에서 해당 위치로 이동합니다.
+- **정리**: Colab 배지, `[← 이전] · [목차] · [다음 →]` 같은 웹용 이동 줄은 지웁니다. 남기려면 `--keep-nav`.
+- **PDF 책갈피**: 제목 구조로 책갈피(왼쪽 목차 패널)가 만들어집니다.
+- 그 밖에 `--subtitle`, `--no-cover`, `--no-toc`, `--keep-html`
 
 ### 공통 옵션
 
@@ -122,3 +144,4 @@ body { print-color-adjust: exact; }               /* 배경색 출력 */
 ## 라이선스
 
 - 폰트: [Pretendard](https://github.com/orioncactus/pretendard) — SIL Open Font License 1.1 (`static/fonts/OFL.txt`)
+- 수식: [KaTeX](https://katex.org) — MIT License (`static/vendor/katex/LICENSE`)

@@ -20,6 +20,7 @@ class PrintOptions:
     page_numbers: bool = True        # 바닥글에 "현재 / 전체" 쪽번호
     footer_text: str = ""            # 바닥글 왼쪽 문구 (예: 문서 제목)
     timeout_ms: int = 30_000         # 페이지 로딩·렌더링 대기 한도
+    outline: bool = True             # 제목(h1~h6)으로 PDF 책갈피(왼쪽 목차 패널) 생성
 
     @property
     def force_size(self) -> bool:
@@ -86,6 +87,8 @@ class PdfPrinter:
             "landscape": opts.landscape,
             "print_background": True,           # 배경색·배경 이미지 출력
             "prefer_css_page_size": True,       # 용지 크기·여백은 CSS @page 가 결정
+            "outline": opts.outline,            # PDF 책갈피
+            "tagged": opts.outline,             # 책갈피 생성에 필요한 구조 정보
         }
         if opts.page_numbers or opts.footer_text:
             kwargs["display_header_footer"] = True
