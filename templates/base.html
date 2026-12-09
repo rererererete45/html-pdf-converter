@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}{{ meta.title if meta is defined else "문서" }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ static_url }}/css/base.css">
+  {% block head %}{% endblock %}
+  <style>
+    /* 용지 크기·방향·여백은 데이터의 page 값(또는 --landscape/--size 옵션)으로 바꿀 수 있다 */
+    @page {
+      size: {{ page.size | default("A4") }} {{ page.orientation | default("portrait") }};
+      margin: {{ page.margin | default("18mm 16mm 20mm 16mm") }};
+    }
+  </style>
+</head>
+<body>
+{% block body %}{% endblock %}
+</body>
+</html>

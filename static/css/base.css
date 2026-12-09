@@ -1,0 +1,43 @@
+/* ── 한글 웹폰트 (Pretendard, SIL OFL 1.1) ──────────────────────
+   폰트 파일을 프로젝트 안에 두면 어느 PC·서버에서 변환해도 결과가 같다. */
+@font-face { font-family: "Pretendard"; font-weight: 400; src: url("../fonts/Pretendard-Regular.subset.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 500; src: url("../fonts/Pretendard-Medium.subset.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 600; src: url("../fonts/Pretendard-SemiBold.subset.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 700; src: url("../fonts/Pretendard-Bold.subset.woff2") format("woff2"); }
+
+:root {
+  --ink: #1d2430;
+  --muted: #6b7380;
+  --line: #dfe3e8;
+  --bg-soft: #f4f6f9;
+  --accent: #1f4e8c;
+  --accent-soft: #dbe6f4;
+  --up: #1f7a4d;
+  --down: #b3261e;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.65;
+  color: var(--ink);
+  word-break: keep-all;            /* 한글 단어 중간에서 줄바꿈 방지 */
+  overflow-wrap: break-word;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;       /* 배경색이 인쇄에서 빠지지 않도록 */
+}
+
+/* ── 페이지 나눔 도우미 ─────────────────────────── */
+.page-break   { break-after: page; }
+.avoid-break  { break-inside: avoid; }
+table, figure, img, .kpi, .callout { break-inside: avoid; }
+h1, h2, h3 { break-after: avoid; }          /* 제목만 페이지 끝에 홀로 남지 않게 */
+thead { display: table-header-group; }      /* 긴 표는 페이지마다 머리행 반복 */
+tr { break-inside: avoid; }
+p { orphans: 3; widows: 3; }
+
+img, svg { max-width: 100%; }

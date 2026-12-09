@@ -1,0 +1,116 @@
+/* ── 보고서 템플릿 스타일 ─────────────────────────── */
+
+/* 표지 */
+.cover {
+  break-after: page;
+  padding-top: 55mm;
+  min-height: 230mm;
+  display: flex;
+  flex-direction: column;
+}
+.cover__label {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 9pt;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  border-top: 3px solid var(--accent);
+  padding-top: 4mm;
+}
+.cover__title {
+  font-size: 28pt;
+  line-height: 1.3;
+  font-weight: 700;
+  margin: 8mm 0 4mm;
+  letter-spacing: -0.02em;
+}
+.cover__subtitle { font-size: 13pt; color: var(--muted); margin: 0; }
+.cover__footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 4mm;
+  font-size: 10pt;
+  color: var(--muted);
+}
+
+/* 가로 방향일 때 표지 높이 조정 */
+@media print and (orientation: landscape) {
+  .cover { padding-top: 30mm; min-height: 150mm; }
+}
+
+/* 섹션 */
+.block { margin-bottom: 10mm; }
+.h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 3mm;
+  font-size: 15pt;
+  font-weight: 700;
+  margin: 0 0 4mm;
+  padding-bottom: 2mm;
+  border-bottom: 2px solid var(--ink);
+}
+.h2__num { font-size: 11pt; color: var(--accent); font-weight: 600; }
+
+.para { margin: 0 0 3mm; text-align: justify; }
+
+/* 요약 */
+.summary { margin: 0 0 6mm; padding-left: 5mm; }
+.summary li { margin-bottom: 1.5mm; }
+.summary li::marker { color: var(--accent); }
+
+/* KPI 카드 */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(38mm, 1fr)); gap: 4mm; }
+.kpi {
+  background: var(--bg-soft);
+  border-left: 3px solid var(--accent);
+  padding: 4mm 4.5mm;
+  border-radius: 1.5mm;
+}
+.kpi__label { font-size: 9pt; color: var(--muted); }
+.kpi__value { font-size: 16pt; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; white-space: nowrap; }
+.kpi__value small { font-size: 10pt; font-weight: 500; margin-left: 1mm; color: var(--muted); }
+.kpi__delta { font-size: 8.5pt; font-weight: 600; }
+.kpi__delta.up { color: var(--up); }
+.kpi__delta.down { color: var(--down); }
+
+/* 막대그래프 */
+.bars { margin: 0; }
+.bars__row {
+  display: grid;
+  grid-template-columns: 26mm 1fr 20mm;
+  align-items: center;
+  gap: 3mm;
+  margin-bottom: 2.2mm;
+}
+.bars__label { font-size: 9.5pt; }
+.bars__track { height: 5mm; background: var(--bg-soft); border-radius: 1mm; overflow: hidden; }
+.bars__fill { height: 100%; background: #9db4d3; border-radius: 1mm; }
+.bars__fill.is-accent { background: var(--accent); }
+.bars__value { text-align: right; font-size: 9.5pt; font-variant-numeric: tabular-nums; }
+.bars figcaption, .note { font-size: 8.5pt; color: var(--muted); margin-top: 2mm; }
+
+/* 표 */
+.tbl { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+.tbl th {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  padding: 2.2mm 2.5mm;
+  text-align: center;
+}
+.tbl td { padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); }
+.tbl td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl tbody tr:nth-child(even) td { background: var(--bg-soft); }
+
+/* 강조 박스 */
+.callout {
+  margin-top: 4mm;
+  padding: 4mm 5mm;
+  background: var(--accent-soft);
+  border-radius: 1.5mm;
+  font-weight: 500;
+}

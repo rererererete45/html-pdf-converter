@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ static_url }}/css/report.css">
+{% endblock %}
+
+{% block body %}
+{# ── 표지 ─────────────────────────────────────── #}
+<section class="cover">
+  <div class="cover__label">{{ meta.label | default("REPORT") }}</div>
+  <h1 class="cover__title">{{ meta.title }}</h1>
+  {% if meta.subtitle is defined %}<p class="cover__subtitle">{{ meta.subtitle }}</p>{% endif %}
+  <div class="cover__footer">
+    <div>{{ meta.organization | default("") }}</div>
+    <div>{{ meta.date | default("") }}</div>
+  </div>
+</section>
+
+{# ── 요약 ─────────────────────────────────────── #}
+{% if summary is defined %}
+<section class="block">
+  <h2 class="h2"><span class="h2__num">01</span>요약</h2>
+  <ul class="summary">
+    {% for line in summary %}<li>{{ line }}</li>{% endfor %}
+  </ul>
+
+  {% if kpis is defined %}
+  <div class="kpis">
+    {% for k in kpis %}
+    <div class="kpi">
+      <div class="kpi__label">{{ k.label }}</div>
+      <div class="kpi__value">{{ k.value | comma(k.digits | default(0)) }}<small>{{ k.unit | default("") }}</small></div>
+      {% if k.delta is defined %}
+      <div class="kpi__delta {{ 'up' if k.delta >= 0 else 'down' }}">전년 대비 {{ k.delta | signed }}%</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{# ── 차트 (CSS 막대그래프, JS 불필요) ───────────── #}
+{% if chart is defined %}
+{% set max_v = chart["items"] | map(attribute="value") | max %}
+<section class="block">
+  <h2 class="h2"><span class="h2__num">02</span>{{ chart.title }}</h2>
+  <figure class="bars">
+    {% for it in chart["items"] %}
+    <div class="bars__row">
+      <div class="bars__label">{{ it.label }}</div>
+      <div class="bars__track">
+        <div class="bars__fill{{ ' is-accent' if it.highlight | default(false) }}" style="width: {{ (it.value / max_v * 100) | round(1) }}%"></div>
+      </div>
+      <div class="bars__value">{{ it.value | comma }}</div>
+    </div>
+    {% endfor %}
+    <figcaption>단위: {{ chart.unit | default("") }}{% if chart.source is defined %} · 자료: {{ chart.source }}{% endif %}</figcaption>
+  </figure>
+</section>
+{% endif %}
+
+{# ── 표 ───────────────────────────────────────── #}
+{% if table is defined %}
+<section class="block">
+  <h2 class="h2"><span class="h2__num">03</span>{{ table.title }}</h2>
+  <table class="tbl">
+    <thead>
+      <tr>{% for c in table.columns %}<th>{{ c }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for row in table.rows %}
+      <tr>
+        {% for cell in row %}
+        <td class="{{ 'num' if cell is number }}">{{ cell | comma(1 if (cell is number and cell % 1) else 0) if cell is number else cell }}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if table.note is defined %}<p class="note">{{ table.note }}</p>{% endif %}
+</section>
+{% endif %}
+
+{# ── 본문 섹션 ────────────────────────────────── #}
+{% for s in sections | default([]) %}
+<section class="block">
+  <h2 class="h2"><span class="h2__num">{{ "%02d" | format(loop.index + 3) }}</span>{{ s.title }}</h2>
+  {% for p in s.paragraphs %}<p class="para">{{ p }}</p>{% endfor %}
+  {% if s.callout is defined %}<div class="callout">{{ s.callout }}</div>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

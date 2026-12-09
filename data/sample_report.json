@@ -1,0 +1,74 @@
+{
+  "page": {
+    "size": "A4",
+    "orientation": "portrait",
+    "margin": "18mm 16mm 20mm 16mm"
+  },
+  "meta": {
+    "label": "SAMPLE REPORT",
+    "title": "도시철도 노선별 이용 현황 분석",
+    "subtitle": "HTML·CSS 템플릿으로 만든 PDF 변환기 예시 문서 (가상 데이터)",
+    "organization": "html-pdf-converter",
+    "date": "2026. 12."
+  },
+  "summary": [
+    "이 문서는 templates/report.html 템플릿에 data/sample_report.json 데이터를 넣어 자동으로 만든 예시입니다.",
+    "표지, KPI 카드, 막대그래프, 표, 본문 섹션을 모두 HTML·CSS로 그렸고, Playwright(Chromium)가 그대로 PDF로 출력했습니다.",
+    "수치는 모두 형식을 보여주기 위한 가상 데이터입니다."
+  ],
+  "kpis": [
+    { "label": "일평균 이용객", "value": 1284500, "unit": "명", "delta": 3.4 },
+    { "label": "운영 노선", "value": 9, "unit": "개" },
+    { "label": "역 수", "value": 312, "unit": "개소", "delta": 0.6 },
+    { "label": "평균 혼잡도", "value": 128.5, "digits": 1, "unit": "%", "delta": -2.1 }
+  ],
+  "chart": {
+    "title": "노선별 일평균 이용객",
+    "unit": "천 명",
+    "source": "가상 데이터",
+    "items": [
+      { "label": "1호선", "value": 182 },
+      { "label": "2호선", "value": 341, "highlight": true },
+      { "label": "3호선", "value": 156 },
+      { "label": "4호선", "value": 171 },
+      { "label": "5호선", "value": 148 },
+      { "label": "6호선", "value": 92 },
+      { "label": "7호선", "value": 135 },
+      { "label": "8호선", "value": 41 },
+      { "label": "9호선", "value": 118 }
+    ]
+  },
+  "table": {
+    "title": "노선별 주요 지표",
+    "columns": ["노선", "연장(km)", "역 수", "일평균 이용객(천 명)", "최대 혼잡도(%)", "비고"],
+    "rows": [
+      ["1호선", 7.8, 10, 182, 132.1, "도심 구간"],
+      ["2호선", 60.2, 51, 341, 161.4, "순환선"],
+      ["3호선", 38.2, 34, 156, 141.0, ""],
+      ["4호선", 31.7, 26, 171, 152.6, ""],
+      ["5호선", 52.3, 51, 148, 137.8, "지선 포함"],
+      ["6호선", 36.4, 39, 92, 108.2, ""],
+      ["7호선", 57.1, 51, 135, 146.3, ""],
+      ["8호선", 17.7, 17, 41, 96.5, ""],
+      ["9호선", 40.6, 38, 118, 175.2, "급행 운행"]
+    ],
+    "note": "※ 표 머리행은 페이지가 넘어가도 자동으로 반복됩니다 (thead { display: table-header-group })."
+  },
+  "sections": [
+    {
+      "title": "분석 방법",
+      "paragraphs": [
+        "데이터는 JSON 파일로 관리하고, 문서의 모양은 HTML 템플릿과 CSS로만 정의합니다. 내용을 바꿀 때는 JSON만, 디자인을 바꿀 때는 CSS만 고치면 되므로 같은 형식의 보고서를 반복해서 만들 때 특히 효율적입니다.",
+        "변환 과정은 Jinja2로 HTML을 렌더링한 뒤 Playwright가 띄운 Chromium에서 그 HTML을 열고, 웹폰트 로딩이 끝나기를 기다렸다가 page.pdf()로 출력하는 순서로 진행됩니다. 브라우저가 화면에 그리는 결과가 그대로 PDF가 되기 때문에 CSS Grid, Flexbox, 웹폰트를 제약 없이 쓸 수 있습니다."
+      ]
+    },
+    {
+      "title": "시사점",
+      "paragraphs": [
+        "용지 크기와 방향은 JSON의 page 값이나 --landscape, --size 옵션으로 바꿀 수 있습니다. 예를 들어 같은 데이터로 A4 가로형 문서를 만들려면 명령 끝에 --landscape만 붙이면 됩니다.",
+        "표와 그림, 카드 요소에는 break-inside: avoid가 걸려 있어 페이지 경계에서 잘리지 않고 다음 페이지로 넘어갑니다. 제목에는 break-after: avoid가 걸려 있어 제목만 페이지 끝에 홀로 남지 않습니다."
+      ],
+      "callout": "새 문서 형식이 필요하면 templates 폴더에 HTML 템플릿을 하나 더 만들고, base.html을 상속하면 폰트·인쇄 설정을 그대로 물려받습니다."
+    }
+  ]
+}
